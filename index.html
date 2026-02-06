@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<title>Bechu.aiai</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0f2027;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+.chat-box {
+    width: 100%;
+    max-width: 400px;
+    background: #203a43;
+    border-radius: 15px;
+    padding: 15px;
+}
+#chat {
+    height: 300px;
+    overflow-y: auto;
+    background: #2c5364;
+    padding: 10px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+.msg { margin: 5px 0; }
+.user { text-align: right; color: #00d4ff; }
+.bot { text-align: left; }
+input { width: 75%; padding: 10px; border-radius: 10px; border: none; }
+button {
+    width: 22%;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    background: #00d4ff;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="chat-box">
+    <h2 style="text-align:center;">Bechu.aiai 🤖</h2>
+    <div id="chat"></div>
+    <input type="text" id="userInput" placeholder="დაწერე აქ...">
+    <button onclick="sendMessage()">გაგზავნა</button>
+</div>
+
+<script>
+let userName = localStorage.getItem("bechu_name");
+
+window.onload = () => {
+    if (!userName) {
+        addMessage("გამარჯობა 👋 როგორ გქვია?", "bot");
+    } else {
+        addMessage("კარგად დაბრუნდი, " + userName + " 😎 მე აქ ყველას ვიცნობ.", "bot");
+    }
+};
+
+function sendMessage() {
+    let input = document.getElementById("userInput");
+    let text = input.value.trim();
+    if (!text) return;
+
+    addMessage(text, "user");
+    input.value = "";
+
+    setTimeout(() => {
+        let reply = aiResponse(text);
+        addMessage(reply, "bot");
+    }, 500);
+}
+
+function addMessage(text, sender) {
+    let chat = document.getElementById("chat");
+    let div = document.createElement("div");
+    div.className = "msg " + sender;
+    div.innerText = text;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function aiResponse(text) {
+    text = text.toLowerCase();
+
+    if (!userName) {
+        userName = text;
+        localStorage.setItem("bechu_name", userName);
+        return "სასიამოვნოა, " + userName + " 🤝 ახლა უკვე გიცნობ.";
+    }
+
+    if (text.includes("ვინ ხარ"))
+        return "მე ვარ Bechu.aiai 🤖 და მე აქ ყველას ვიცნობ, განსაკუთრებით შენ, " + userName + ".";
+
+    if (text.includes("გამარჯობა"))
+        return "გამარჯობა, " + userName + " 👋";
+
+    if (text.includes("მადლობა"))
+        return "არაფრის, " + userName + " 😊";
+
+    return "გასაგებია, " + userName + ". კიდევ მკითხე რამე 😉";
+}
+</script>
+
+</body>
+</html>
